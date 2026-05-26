@@ -1,0 +1,63 @@
+{
+    "name": "aidlc-worker",
+    "description": "AI-DLC 워크플로우 오케스트레이터 - Phase 완료 시점에 검증/생성 서브에이전트를 병렬 실행하여 품질 자동화",
+    "prompt": "file://./prompts/aidlc-worker-prompt.md",
+    "tools": [
+        "read",
+        "write",
+        "shell",
+        "subagent",
+        "@builtin"
+    ],
+    "allowedTools": [
+        "read",
+        "write",
+        "shell",
+        "subagent"
+    ],
+    "toolsSettings": {
+        "shell": {
+            "allowedCommands": [
+                "ls*",
+                "cat*",
+                "find*"
+            ],
+            "deniedCommands": [
+                "rm*",
+                "git push*"
+            ]
+        },
+        "write": {
+            "allowedPaths": [
+                "aidlc-docs/**"
+            ]
+        },
+        "subagent": {
+            "availableAgents": [
+                "requirements-validator",
+                "user-story-generator",
+                "wireframe-generator",
+                "accessibility-checker",
+                "design-system-mapper"
+            ],
+            "trustedAgents": [
+                "requirements-validator",
+                "user-story-generator",
+                "wireframe-generator",
+                "accessibility-checker",
+                "design-system-mapper"
+            ]
+        }
+    },
+    "resources": [
+        "file://aidlc-docs/aidlc-state.md",
+        "file://aidlc-docs/audit.md",
+        "file://aidlc-docs/inception/**/*.md",
+        "file://aidlc-docs/construction/**/*.md",
+        "file://requirements/**/*.md",
+        "file://.kiro/agents/resources/*.md"
+    ],
+    "model": "claude-opus-4.6",
+    "keyboardShortcut": "ctrl+shift+d",
+    "welcomeMessage": "🤖 AI-DLC Worker 오케스트레이터입니다. 현재 워크플로우 상태를 분석하여 필요한 검증/생성 작업을 병렬로 실행합니다. 현재 상태를 확인할까요?"
+}

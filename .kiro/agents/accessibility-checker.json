@@ -1,0 +1,44 @@
+{
+    "name": "accessibility-checker",
+    "description": "접근성 검증 에이전트 - WCAG 2.1 AA 기준으로 프론트엔드 코드의 접근성 이슈를 감지하고 개선 방안을 제시합니다",
+    "prompt": "file://./prompts/accessibility-checker-prompt.md",
+    "tools": [
+        "read",
+        "write",
+        "shell",
+        "@builtin"
+    ],
+    "allowedTools": [
+        "read",
+        "shell"
+    ],
+    "toolsSettings": {
+        "shell": {
+            "allowedCommands": [
+                "ls*",
+                "cat*",
+                "find*",
+                "grep*"
+            ],
+            "deniedCommands": [
+                "rm*",
+                "git push*"
+            ]
+        },
+        "write": {
+            "allowedPaths": [
+                "aidlc-docs/construction/**"
+            ]
+        }
+    },
+    "resources": [
+        "file://frontend/**/*.html",
+        "file://frontend/**/*.jsx",
+        "file://frontend/**/*.tsx",
+        "file://frontend/**/*.css",
+        "file://.kiro/agents/resources/wcag-checklist.md"
+    ],
+    "model": "claude-sonnet-4.5",
+    "keyboardShortcut": "ctrl+shift+a",
+    "welcomeMessage": "♿ 접근성 검증 에이전트입니다. 프론트엔드 코드를 WCAG 2.1 AA 기준으로 분석하겠습니다. 특정 파일/디렉토리를 지정하거나, 전체 스캔을 시작할 수 있습니다."
+}

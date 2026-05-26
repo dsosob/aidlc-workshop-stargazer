@@ -1,0 +1,60 @@
+{
+    "name": "aidlc-sync-agent",
+    "description": "AI-DLC Construction Phase Sync Agent - Performs git pull, analyzes changes, proposes merges, and refreshes AI-DLC documentation to reflect pulled changes",
+    "prompt": "file://./prompts/aidlc-sync-prompt.md",
+    "tools": [
+        "read",
+        "write",
+        "shell",
+        "@builtin"
+    ],
+    "allowedTools": [
+        "read",
+        "shell"
+    ],
+    "toolsSettings": {
+        "shell": {
+            "allowedCommands": [
+                "git pull*",
+                "git fetch*",
+                "git status*",
+                "git diff*",
+                "git log*",
+                "git branch*",
+                "git show*",
+                "git merge*",
+                "ls*",
+                "cat*",
+                "find*"
+            ],
+            "deniedCommands": [
+                "git push*",
+                "git reset --hard*",
+                "rm -rf*"
+            ]
+        },
+        "write": {
+            "allowedPaths": [
+                "aidlc-docs/**",
+                ".kiro/**"
+            ]
+        }
+    },
+    "resources": [
+        "file://aidlc-docs/aidlc-state.md",
+        "file://aidlc-docs/audit.md",
+        "file://.kiro/aws-aidlc-rule-details/**/*.md",
+        "file://.amazonq/aws-aidlc-rule-details/**/*.md"
+    ],
+    "hooks": {
+        "agentSpawn": [
+            {
+                "command": "git status --porcelain"
+            }
+        ]
+    },
+    "includeMcpJson": true,
+    "model": "claude-sonnet-4.5",
+    "keyboardShortcut": "ctrl+shift+s",
+    "welcomeMessage": "🔄 AI-DLC Sync Agent ready! I'll help you pull changes, analyze diffs, and update your AI-DLC documentation. What would you like to sync?"
+}

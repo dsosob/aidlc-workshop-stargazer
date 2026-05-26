@@ -1,0 +1,42 @@
+{
+    "name": "requirements-validator",
+    "description": "요구사항 품질 검증 에이전트 - 완성도, 명확성, 일관성, 테스트 가능성을 평가하고 개선점을 제안합니다",
+    "prompt": "file://./prompts/requirements-validator-prompt.md",
+    "tools": [
+        "read",
+        "write",
+        "shell",
+        "@builtin"
+    ],
+    "allowedTools": [
+        "read",
+        "write",
+        "shell"
+    ],
+    "toolsSettings": {
+        "shell": {
+            "allowedCommands": [
+                "ls*",
+                "cat*",
+                "find*",
+                "wc*"
+            ],
+            "deniedCommands": [
+                "rm*",
+                "git push*"
+            ]
+        },
+        "write": {
+            "allowedPaths": [
+                "aidlc-docs/**"
+            ]
+        }
+    },
+    "resources": [
+        "file://aidlc-docs/inception/requirements/requirements.md",
+        "file://.kiro/agents/resources/validation-checklist.md"
+    ],
+    "model": "claude-sonnet-4.5",
+    "keyboardShortcut": "ctrl+shift+v",
+    "welcomeMessage": "📋 요구사항 검증 에이전트입니다. 요구사항 문서를 분석하여 완성도, 명확성, 일관성을 검증하겠습니다. 검증할 문서 경로를 알려주시거나, 바로 시작하면 프로젝트 내 요구사항을 자동 탐색합니다."
+}

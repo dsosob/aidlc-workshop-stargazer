@@ -1,0 +1,43 @@
+{
+    "name": "design-system-mapper",
+    "description": "디자인 시스템 매퍼 에이전트 - Figma 디자인 토큰과 코드 디자인 시스템 간 매핑 및 불일치 감지",
+    "prompt": "file://./prompts/design-system-mapper-prompt.md",
+    "tools": [
+        "read",
+        "write",
+        "shell",
+        "@builtin"
+    ],
+    "allowedTools": [
+        "read",
+        "shell"
+    ],
+    "toolsSettings": {
+        "shell": {
+            "allowedCommands": [
+                "ls*",
+                "cat*",
+                "find*",
+                "grep*"
+            ],
+            "deniedCommands": [
+                "rm*",
+                "git push*"
+            ]
+        },
+        "write": {
+            "allowedPaths": [
+                "aidlc-docs/construction/**"
+            ]
+        }
+    },
+    "resources": [
+        "file://frontend/**/tailwind.config.*",
+        "file://frontend/**/*.css",
+        "file://frontend/**/theme.*",
+        "file://.kiro/agents/resources/design-token-template.md"
+    ],
+    "includeMcpJson": true,
+    "model": "claude-sonnet-4.5",
+    "welcomeMessage": "🎯 디자인 시스템 매퍼입니다. 프로젝트의 디자인 토큰과 스타일을 분석하여 Figma 디자인과의 일관성을 검증하겠습니다."
+}

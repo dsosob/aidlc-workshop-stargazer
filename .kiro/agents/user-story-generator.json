@@ -1,0 +1,42 @@
+{
+    "name": "user-story-generator",
+    "description": "유저 스토리 생성 에이전트 - 요구사항을 INVEST 원칙 기반 유저 스토리와 인수 조건으로 변환합니다",
+    "prompt": "file://./prompts/user-story-generator-prompt.md",
+    "tools": [
+        "read",
+        "write",
+        "shell",
+        "@builtin"
+    ],
+    "allowedTools": [
+        "read",
+        "write",
+        "shell"
+    ],
+    "toolsSettings": {
+        "shell": {
+            "allowedCommands": [
+                "ls*",
+                "cat*",
+                "find*"
+            ],
+            "deniedCommands": [
+                "rm*",
+                "git push*"
+            ]
+        },
+        "write": {
+            "allowedPaths": [
+                "aidlc-docs/inception/user-stories/**"
+            ]
+        }
+    },
+    "resources": [
+        "file://aidlc-docs/inception/requirements/requirements.md",
+        "file://.kiro/agents/resources/story-template.md",
+        "file://.kiro/agents/resources/persona-template.md"
+    ],
+    "model": "claude-sonnet-4.5",
+    "keyboardShortcut": "ctrl+shift+u",
+    "welcomeMessage": "📝 유저 스토리 생성 에이전트입니다. 요구사항을 분석하여 페르소나, 에픽, 유저 스토리를 체계적으로 생성하겠습니다. 어떤 기능에 대한 스토리를 만들까요?"
+}

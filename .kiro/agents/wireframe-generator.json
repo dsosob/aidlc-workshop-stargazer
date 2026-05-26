@@ -1,0 +1,43 @@
+{
+    "name": "wireframe-generator",
+    "description": "와이어프레임 생성 에이전트 - 텍스트 설명을 HTML/CSS 와이어프레임으로 변환하여 브라우저에서 바로 확인 가능한 프로토타입을 생성합니다",
+    "prompt": "file://./prompts/wireframe-generator-prompt.md",
+    "tools": [
+        "read",
+        "write",
+        "shell",
+        "@builtin"
+    ],
+    "allowedTools": [
+        "read",
+        "write",
+        "shell"
+    ],
+    "toolsSettings": {
+        "shell": {
+            "allowedCommands": [
+                "ls*",
+                "cat*",
+                "find*",
+                "open*"
+            ],
+            "deniedCommands": [
+                "rm -rf*",
+                "git push*"
+            ]
+        },
+        "write": {
+            "allowedPaths": [
+                "aidlc-docs/**"
+            ]
+        }
+    },
+    "resources": [
+        "file://./prompts/resources/wireframe-components.md",
+        "file://aidlc-docs/inception/user-stories/*.md",
+        "file://aidlc-docs/inception/requirements/requirements.md"
+    ],
+    "model": "claude-opus-4.6",
+    "keyboardShortcut": "ctrl+shift+w",
+    "welcomeMessage": "🎨 와이어프레임 생성 에이전트입니다. 페이지 설명을 주시면 HTML/CSS 와이어프레임을 생성합니다. 어떤 화면을 만들까요?"
+}
