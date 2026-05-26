@@ -410,7 +410,7 @@ y = center_y - r * cos(Az)      # 방위각 → y (SVG y축 반전)
 
 ## 8. UI/UX
 
-> 📎 상세 시안은 [mockup.html](./mockup.html) 참조 (브라우저에서 열어 확인)
+> 📎 상세 시안은 [mockup.html](./docs/mockup.html) 참조 (브라우저에서 열어 확인)
 
 ### 레이아웃
 
