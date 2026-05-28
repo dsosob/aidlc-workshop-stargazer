@@ -44,6 +44,11 @@ yarn-debug.log*
 yarn-error.log*
 .pnp.*
 
+# TypeScript incremental build cache & emitted artifacts from config files
+*.tsbuildinfo
+frontend/vite.config.js
+frontend/vite.config.d.ts
+
 # ----- Build artifacts -----
 build/
 
