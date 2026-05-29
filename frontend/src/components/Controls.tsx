@@ -13,6 +13,9 @@ const BORTLE_DESCRIPTION: Record<number, string> = {
   9: '도심',
 };
 
+const inputClass =
+  'mt-1 bg-slate-900/50 backdrop-blur text-slate-100 px-2.5 py-1.5 rounded-lg border border-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300/60 focus-visible:border-amber-300/40 transition-colors hover:border-white/20';
+
 export function Controls(): JSX.Element {
   const locations = useStore((s) => s.locations);
   const input = useStore((s) => s.input);
@@ -31,13 +34,13 @@ export function Controls(): JSX.Element {
   }
 
   return (
-    <section className="bg-slate-900 border-b border-slate-800 px-4 py-3">
+    <section className="px-4 md:px-6 py-3 backdrop-blur-md bg-slate-950/30 border-b border-white/5">
       <div className="flex flex-wrap items-end gap-3">
         <label className="flex flex-col text-xs text-slate-400">
           위치
           <select
             data-testid="controls-city-select"
-            className="mt-1 bg-slate-800 text-slate-100 px-2 py-1 rounded border border-slate-700 focus-visible:ring-2 focus-visible:ring-amber-400"
+            className={inputClass}
             value={input.locationKey ?? ''}
             onChange={handleCity}
           >
@@ -60,9 +63,13 @@ export function Controls(): JSX.Element {
             max={90}
             value={input.latitude}
             onChange={(e) =>
-              setInput({ locationKey: null, locationName: '직접 입력', latitude: Number(e.target.value) })
+              setInput({
+                locationKey: null,
+                locationName: '직접 입력',
+                latitude: Number(e.target.value),
+              })
             }
-            className="mt-1 w-24 bg-slate-800 text-slate-100 px-2 py-1 rounded border border-slate-700 focus-visible:ring-2 focus-visible:ring-amber-400"
+            className={`${inputClass} w-24`}
           />
         </label>
 
@@ -76,9 +83,13 @@ export function Controls(): JSX.Element {
             max={180}
             value={input.longitude}
             onChange={(e) =>
-              setInput({ locationKey: null, locationName: '직접 입력', longitude: Number(e.target.value) })
+              setInput({
+                locationKey: null,
+                locationName: '직접 입력',
+                longitude: Number(e.target.value),
+              })
             }
-            className="mt-1 w-24 bg-slate-800 text-slate-100 px-2 py-1 rounded border border-slate-700 focus-visible:ring-2 focus-visible:ring-amber-400"
+            className={`${inputClass} w-24`}
           />
         </label>
 
@@ -89,7 +100,7 @@ export function Controls(): JSX.Element {
             type="date"
             value={input.date}
             onChange={(e) => useStore.getState().setNightDate(e.target.value)}
-            className="mt-1 bg-slate-800 text-slate-100 px-2 py-1 rounded border border-slate-700 focus-visible:ring-2 focus-visible:ring-amber-400"
+            className={inputClass}
           />
         </label>
 
@@ -100,18 +111,17 @@ export function Controls(): JSX.Element {
             type="time"
             value={input.time}
             onChange={(e) => setInput({ time: e.target.value })}
-            className="mt-1 bg-slate-800 text-slate-100 px-2 py-1 rounded border border-slate-700 focus-visible:ring-2 focus-visible:ring-amber-400"
+            className={inputClass}
           />
         </label>
 
-        <label className="flex flex-col text-xs text-slate-400 grow min-w-[180px]">
-          <span className="flex items-center gap-2">
-            광공해 <span className="text-slate-200 font-medium">Bortle {input.bortle}</span>
-            <span className="text-slate-500">
-              ({BORTLE_DESCRIPTION[input.bortle]})
-            </span>
+        <label className="flex flex-col text-xs text-slate-400 grow min-w-[200px]">
+          <span className="flex items-center gap-2 flex-wrap">
+            광공해
+            <span className="text-slate-100 font-semibold">Bortle {input.bortle}</span>
+            <span className="text-slate-500">({BORTLE_DESCRIPTION[input.bortle]})</span>
             {limitingMag !== undefined && (
-              <span className="text-amber-400">한계 등급 {limitingMag.toFixed(1)}</span>
+              <span className="aurora-text font-semibold">한계 {limitingMag.toFixed(1)} mag</span>
             )}
           </span>
           <input
@@ -122,7 +132,7 @@ export function Controls(): JSX.Element {
             step={1}
             value={input.bortle}
             onChange={(e) => setInput({ bortle: Number(e.target.value) })}
-            className="mt-1 accent-amber-400"
+            className="mt-2 accent-amber-400"
           />
         </label>
       </div>

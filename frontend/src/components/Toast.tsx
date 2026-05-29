@@ -20,18 +20,23 @@ export function Toast(): JSX.Element | null {
       data-testid="toast"
       role="status"
       aria-live="polite"
-      className="fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-red-600 text-white px-4 py-2 rounded shadow-lg flex items-center gap-3"
+      className="fixed top-4 left-1/2 -translate-x-1/2 z-50 max-w-md w-[calc(100%-2rem)]"
     >
-      <span>{errorMessage}</span>
-      <button
-        type="button"
-        data-testid="toast-close-btn"
-        onClick={dismiss}
-        aria-label="닫기"
-        className="text-white hover:text-red-200 focus-visible:ring-2 focus-visible:ring-white rounded px-1"
-      >
-        ✕
-      </button>
+      <div className="glass-panel-strong rounded-2xl px-4 py-3 flex items-start gap-3 border border-rose-400/30 shadow-[0_0_28px_rgba(244,63,94,0.3)]">
+        <span aria-hidden="true" className="text-xl mt-0.5">
+          ⚠️
+        </span>
+        <p className="text-sm text-slate-100 leading-relaxed grow">{errorMessage}</p>
+        <button
+          type="button"
+          data-testid="toast-close-btn"
+          onClick={dismiss}
+          aria-label="닫기"
+          className="text-slate-400 hover:text-rose-300 px-1 rounded-full hover:bg-white/5 focus-visible:ring-2 focus-visible:ring-rose-300/60 transition-colors"
+        >
+          ✕
+        </button>
+      </div>
     </div>
   );
 }

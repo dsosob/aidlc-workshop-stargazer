@@ -17,14 +17,10 @@ interface SliderRange {
   sunriseMin: number;
   astroEndMin: number | null;
   astroStartMin: number | null;
-  /** ISO date (YYYY-MM-DD) of the night-start (sunset) in KST. */
   forNightDate: string;
 }
 
-/** Extract YYYY-MM-DD (KST) from an ISO 8601 string with +09:00 offset. */
 function kstDateOfIso(iso: string): string {
-  // Backend returns sunset like '2026-06-06T19:48:00+09:00'.
-  // The KST date is just the prefix before 'T'.
   return iso.slice(0, 10);
 }
 
@@ -34,20 +30,12 @@ export function TimeSlider({ sun }: TimeSliderProps): JSX.Element {
   const nightStartDate = useStore((s) => s.input.nightStartDate);
   const setInput = useStore((s) => s.setInput);
 
-  // Cached slider range — only updates when the response describes the
-  // current `nightStartDate`, so dragging across midnight does not shift the
-  // bounds.
   const [range, setRange] = useState<SliderRange | null>(null);
 
   useEffect(() => {
     if (sun.sunset === null || sun.sunrise === null) return;
     const sunsetKstDate = kstDateOfIso(sun.sunset);
-    if (sunsetKstDate !== nightStartDate) {
-      // This response is for a different night (e.g., the user dragged the
-      // slider past midnight and the API returned tomorrow's sun info).
-      // Keep the previous range stable.
-      return;
-    }
+    if (sunsetKstDate !== nightStartDate) return;
     setRange({
       sunsetMin: isoToTotalMinutes(sun.sunset),
       sunriseMin: isoToTotalMinutes(sun.sunrise),
@@ -66,13 +54,12 @@ export function TimeSlider({ sun }: TimeSliderProps): JSX.Element {
   function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
     const newMin = Number(e.target.value);
     const { date: newDate, time: newTime } = totalMinutesToKst(newMin);
-    // Update only date+time; nightStartDate is anchored by Controls.
     setInput({ date: newDate, time: newTime });
   }
 
   if (range === null || range.sunriseMin <= range.sunsetMin) {
     return (
-      <section className="bg-slate-900 border-b border-slate-800 px-4 py-3 text-slate-400 text-sm">
+      <section className="px-4 md:px-6 py-3 backdrop-blur-md bg-slate-950/30 border-b border-white/5 text-slate-400 text-sm">
         {sun.sunset === null
           ? '관측 가능한 시간이 없습니다 (백야/극야).'
           : '시간 슬라이더 준비 중...'}
@@ -83,9 +70,9 @@ export function TimeSlider({ sun }: TimeSliderProps): JSX.Element {
   const currentMin = isoToTotalMinutes(buildIsoUTC(date, time));
   const clampedValue = Math.max(range.sunsetMin, Math.min(range.sunriseMin, currentMin));
 
-  // Build a CSS gradient highlighting the astronomical-night portion.
+  // Track gradient — soft twilight → deep night → twilight transitions.
   const span = range.sunriseMin - range.sunsetMin;
-  let gradient: string | undefined;
+  let trackBg: string | undefined;
   if (
     range.astroEndMin !== null &&
     range.astroStartMin !== null &&
@@ -93,19 +80,20 @@ export function TimeSlider({ sun }: TimeSliderProps): JSX.Element {
   ) {
     const p1 = ((range.astroEndMin - range.sunsetMin) / span) * 100;
     const p2 = ((range.astroStartMin - range.sunsetMin) / span) * 100;
-    gradient = `linear-gradient(to right,
-      rgba(148,163,184,0.4) 0%,
-      rgba(148,163,184,0.4) ${p1}%,
-      rgba(15,23,42,1) ${p1}%,
-      rgba(15,23,42,1) ${p2}%,
-      rgba(148,163,184,0.4) ${p2}%,
-      rgba(148,163,184,0.4) 100%)`;
+    trackBg = `linear-gradient(to right,
+      rgba(251,191,36,0.45) 0%,
+      rgba(251,146,60,0.4) ${Math.max(0, p1 - 5)}%,
+      rgba(99,102,241,0.55) ${p1}%,
+      rgba(15,23,42,0.95) ${(p1 + p2) / 2}%,
+      rgba(99,102,241,0.55) ${p2}%,
+      rgba(244,114,182,0.4) ${Math.min(100, p2 + 5)}%,
+      rgba(251,191,36,0.45) 100%)`;
   }
 
   return (
-    <section className="bg-slate-900 border-b border-slate-800 px-4 py-3 text-slate-200">
+    <section className="px-4 md:px-6 py-3 backdrop-blur-md bg-slate-950/30 border-b border-white/5">
       <div className="flex items-center gap-3 text-sm">
-        <span className="text-slate-400 whitespace-nowrap">시간 슬라이더</span>
+        <span className="text-slate-400 text-xs whitespace-nowrap">시간 슬라이더</span>
         <input
           data-testid="time-slider"
           type="range"
@@ -115,10 +103,10 @@ export function TimeSlider({ sun }: TimeSliderProps): JSX.Element {
           onChange={handleChange}
           step={5}
           aria-label="시간 슬라이더"
-          className="grow accent-amber-400"
-          style={gradient ? { background: gradient } : undefined}
+          className="grow accent-amber-300 h-2 rounded-full appearance-none cursor-pointer"
+          style={trackBg ? { background: trackBg } : undefined}
         />
-        <span className="font-mono text-amber-400 whitespace-nowrap min-w-[100px] text-right">
+        <span className="font-mono aurora-text font-semibold whitespace-nowrap min-w-[110px] text-right">
           {formatMonthDayHHMM(buildIsoUTC(date, time))}
         </span>
       </div>

@@ -46,24 +46,30 @@ export function ConstellationDetail(): JSX.Element | null {
   return (
     <section
       data-testid="constellation-detail-card"
-      className="bg-slate-900 rounded-lg p-4 text-slate-200 border border-amber-400/40"
+      className="glass-panel-strong rounded-2xl p-4 relative overflow-hidden"
     >
-      <header className="flex items-start justify-between mb-2">
-        <div>
-          <h3 className="text-lg font-semibold">
-            {detail?.name_ko ?? '...'}{' '}
-            <span className="text-slate-400 text-sm">
-              {detail && (
-                <>
-                  {detail.name_la} · {detail.code}
-                </>
-              )}
-            </span>
+      <span
+        aria-hidden="true"
+        className="absolute -top-12 -right-12 w-40 h-40 rounded-full bg-gradient-to-br from-amber-300/20 via-fuchsia-400/15 to-transparent blur-2xl pointer-events-none"
+      />
+      <header className="flex items-start justify-between gap-3 mb-2 relative">
+        <div className="min-w-0">
+          <h3 className="text-lg font-semibold flex items-baseline gap-2 flex-wrap">
+            <span className="aurora-text">{detail?.name_ko ?? '...'}</span>
+            {detail && (
+              <span className="text-slate-400 text-xs font-normal">
+                {detail.name_la} · {detail.code}
+              </span>
+            )}
           </h3>
           {summary && (
-            <p className="text-sm text-slate-400">
-              평균 고도 {summary.avg_altitude.toFixed(1)}° · 보이는 별 {summary.visible_star_count}/
-              {summary.total_star_count}
+            <p className="text-xs text-slate-400 mt-0.5">
+              평균 고도{' '}
+              <span className="text-slate-200 font-mono">{summary.avg_altitude.toFixed(1)}°</span>{' '}
+              · 보이는 별{' '}
+              <span className="text-slate-200 font-mono">
+                {summary.visible_star_count}/{summary.total_star_count}
+              </span>
             </p>
           )}
         </div>
@@ -72,32 +78,35 @@ export function ConstellationDetail(): JSX.Element | null {
           data-testid="constellation-detail-close-btn"
           onClick={() => select(null)}
           aria-label="별자리 상세 닫기"
-          className="text-slate-400 hover:text-slate-200 px-2 py-1 focus-visible:ring-2 focus-visible:ring-amber-400 rounded"
+          className="text-slate-400 hover:text-amber-300 px-2 py-1 rounded-full hover:bg-white/5 focus-visible:ring-2 focus-visible:ring-amber-300/60 transition-colors"
         >
           ✕
         </button>
       </header>
 
-      {loadingDetail && <p className="text-slate-500 text-sm">불러오는 중...</p>}
+      {loadingDetail && <p className="text-slate-500 text-sm relative">불러오는 중...</p>}
 
       {detail && (
-        <>
+        <div className="relative">
           <p className="text-sm text-slate-300 my-3 leading-relaxed">{detail.myth}</p>
 
-          <details className="text-sm">
-            <summary className="cursor-pointer text-slate-400 hover:text-slate-200 select-none">
-              소속 별 ({detail.stars.length})
+          <details className="text-sm group">
+            <summary className="cursor-pointer text-slate-400 hover:text-amber-300 select-none flex items-center gap-1 transition-colors">
+              <span className="transition-transform group-open:rotate-90">▸</span>
+              <span>소속 별 ({detail.stars.length})</span>
             </summary>
             <ul className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-slate-300">
               {detail.stars.slice(0, 30).map((s) => (
                 <li key={s.hip} className="flex justify-between gap-2">
-                  <span className="truncate">{s.proper ?? s.bayer ?? `HIP ${s.hip}`}</span>
+                  <span className="truncate">
+                    {s.proper ?? s.bayer ?? `HIP ${s.hip}`}
+                  </span>
                   <span className="text-slate-500 font-mono">{s.mag.toFixed(2)}</span>
                 </li>
               ))}
             </ul>
           </details>
-        </>
+        </div>
       )}
     </section>
   );

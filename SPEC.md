@@ -595,12 +595,18 @@ null 값(극지)은 "—" 표시.
 
 ### 8.3 디자인 원칙 / 색상
 
-- **다크 테마**: 배경 #0f172a (slate-900), 본문 #e2e8f0 (slate-200)
-- **포인트 색**: 별 #ffffff, 강조/관측 시간 #fbbf24 (amber-400), 토스트 #dc2626 (red-600)
-- **별자리 선**: rgba(255,255,255,0.3) 실선 (강조 시 #fbbf24, strokeWidth 2)
-- **별자리 라벨**: 12px, rgba(255,255,255,0.7), 강조 시 #fbbf24
-- **고도 보조선**: rgba(255,255,255,0.08)
-- **방위 마커**: slate-400, 14px
+- **테마**: 깊은 우주(#050714) → 인디고/바이올렛/시안의 라디얼 그라데이션 + 떠다니는 오로라 블롭 (CSS `aurora-layer`)
+- **별 점**: 흰색 ~ 옅은 청백/연보라색(mag별), `<feGaussianBlur>` glow filter 적용. 가장 밝은 별(mag ≤ 1)은 트윙클(`@keyframes twinkle`, 3s)
+- **별자리 선**: 기본 `rgba(186,230,253,0.28)` + 부드러운 line-glow filter, 강조 시 amber→fuchsia→cyan 오로라 그라데이션(`<linearGradient>`) + 강한 bloom
+- **별자리 라벨**: 12px, 흰계열 + text-shadow 발광. 강조 시 `#fde68a`
+- **패널**: 글래스 모피즘 — `backdrop-filter: blur(12~20px) saturate(140~150%)`, 옅은 슬레이트/인디고 그라데이션 배경, 미세한 흰 보더(`rgba(148,163,184,0.15)`)
+- **포인트 색**:
+  - 강조/관측 시간: amber-300 `#fcd34d` (`drop-shadow` glow 조합)
+  - 그라데이션 텍스트(로고, 패널 제목): cyan `#67e8f9` → violet `#c4b5fd` → pink `#f9a8d4`
+  - 에러 토스트: rose-400 보더 + glass-panel-strong + `box-shadow` rose glow
+- **로고**: `🌟 StarGazer` — 보라/인디고 text-shadow glow
+- **방위 마커**: `rgba(186,230,253,0.65)` + 인디고 외곽 발광
+- **`prefers-reduced-motion`**: 트윙클·breathe·오로라 드리프트 모두 비활성
 
 ### 8.4 반응형
 
