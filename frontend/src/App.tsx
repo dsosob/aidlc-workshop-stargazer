@@ -86,9 +86,11 @@ export function App(): JSX.Element {
             ) : (
               <div className="glass-panel rounded-2xl p-4 text-slate-400 text-sm">대기 중...</div>
             )}
-            <ConstellationDetail />
           </aside>
         </main>
+
+        {/* Constellation detail — full-width drawer below main */}
+        <ConstellationDetail />
 
         <Toast />
       </div>

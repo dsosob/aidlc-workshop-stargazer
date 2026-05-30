@@ -213,6 +213,22 @@ body {
   animation: breathe 2.4s ease-in-out infinite;
 }
 
+/* Slide-up entrance for the constellation detail drawer */
+@keyframes slide-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.slide-up {
+  animation: slide-up 0.35s ease-out;
+}
+
 /* Logo glow */
 .logo-glow {
   text-shadow:
@@ -224,7 +240,8 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .aurora-blob,
   .star-twinkle,
-  .breathe-amber {
+  .breathe-amber,
+  .slide-up {
     animation: none !important;
   }
 }

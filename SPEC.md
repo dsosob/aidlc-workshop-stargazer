@@ -276,7 +276,7 @@ illumination = (1 - cos(2π * phase)) / 2      [0~1, 0%~100%]
 
 ### FR-1: 입력
 
-- **위치**: 드롭다운(한국 주요 도시 8곳) + 위도/경도 직접 입력
+- **위치**: 드롭다운(한국 주요 도시 8곳) + 위도/경도 직접 입력 (디폴트는 직접 입력, 현재 위치 기준)
 - **날짜**: 기본값 = 오늘 (KST)
 - **시간**: 기본값 = 현재 시각 (KST). 백엔드 호출 시 ISO 8601 UTC로 변환
 - **광공해**: Bortle 1~9 슬라이더 (정수, step 1). 슬라이더 옆에 한국어 환경 설명(SPEC § 5)과 한계 등급 표시 (예: "Bortle 7 (교외/도시 경계) — 한계 등급 4.0")
@@ -356,30 +356,48 @@ y = center_y - r * cos(Az)      # 방위각 → y (SVG y축 반전)
 
 ### FR-6: 별자리 상세 정보
 
-별자리 클릭 시 표시되는 카드 (P3).
+별자리 클릭 시 표시되는 **풀폭 하단 드로어** (P3). 메인 SkyMap 아래에 흐름 배치되어 SkyMap을 가리지 않고, 좌측 미니 맵 + 우측 설명의 2-column 구조 (mobile은 세로 stack).
 
 **클릭 트리거** (3가지 모두 지원):
 - SkyMap의 별자리 선 클릭
 - SkyMap의 별자리 한글 라벨 클릭 (Enter/Space 키보드도 지원)
 - Top 3 카드 클릭
 
-**표시 항목:**
+**좌측 — 미니 별자리 맵**
+
+선택된 별자리만 isolated하게 표시 (다른 별자리/별 없음). 별자리 모양 인식 강화 목적.
+
+| 항목 | 사양 |
+|---|---|
+| 투영 | 별자리 중심 기준 tangent-plane (Δaz × cos(centroid_alt), Δalt) — wrap-around 안전 |
+| 자동 bounding box | 모든 별을 포함하도록 + 15% padding |
+| 가시 별 (mag ≤ 한계) | 흰계열, mag별 5/3.5/2.2px, mag ≤ 1은 트윙클 + bloom |
+| mag 한계 초과 별 | 옅은 청색 1.3px (별자리 모양 보존용, 지평선 위면 표시) |
+| 선 | aurora gradient stroke (cyan → amber → pink) + line-glow filter |
+| 라벨 | 가시 별 중 mag ≤ 3 + proper name 있는 별만 (예: Mizar, Dubhe), 9px amber |
+| placeholder | 가시 별 < 2 시 "이 시간에 보이는 별이 부족합니다" |
+| 메타 | 미니 맵 하단에 "n개 선 · 보이는 별 X/Y" |
+
+**우측 — 설명 영역**
 
 | 영역 | 내용 | 출처 |
 |---|---|---|
-| 헤더 | 한국어 이름 (`name_ko`) + 라틴어 이름(`name_la`) + IAU 약어(`code`) | `/api/constellations/{code}` |
-| 헤더 보조 | 평균 고도 (`avg_altitude`, 소수점 1자리, °) + 보이는 별 / 전체 별 (`visible_star_count` / `total_star_count`) | `/api/observe` 응답의 해당 별자리 |
+| 헤더 | 한국어 이름(2xl, aurora-text) + `라틴어명 · IAU 약어` | `/api/constellations/{code}` |
+| 헤더 보조 | 평균 고도 (`avg_altitude`, 소수점 1자리, °) + 추천 점수 (소수점 1자리) | `/api/observe` 응답 |
 | 본문 | 신화 텍스트 (`myth`) | `/api/constellations/{code}` |
-| 소속 별 목록 | mag 오름차순 (밝은 별 먼저), 고유명(`proper`) 또는 바이어 명칭(`bayer`) 또는 HIP 번호, 등급(소수점 2자리) | `/api/constellations/{code}` 의 `stars[]` |
+| 소속 별 목록 | mag 오름차순, 2~4열 responsive grid (최대 24개), 24개 초과 시 "외 N개"로 생략 표시 | `/api/constellations/{code}` `stars[]` |
 | 닫기 | X 버튼 (`aria-label="별자리 상세 닫기"`) | — |
 
 **상호작용 정책:**
-- 같은 별자리 재클릭 → toggle (카드 닫힘)
-- 다른 별자리 클릭 → 해당 별자리로 카드 갱신, 이전 fetch는 무시
-- X 버튼 → `selectedCode = null` → 카드 숨김
+- 같은 별자리 재클릭 → toggle (드로어 닫힘)
+- 다른 별자리 클릭 → 해당 별자리로 갱신, 이전 fetch는 cleanup으로 cancel
+- X 버튼 / **Escape 키** → `selectedCode = null` → 드로어 숨김
 - 키보드 Enter/Space로도 X 버튼 작동
-- 별 목록은 `<details>` 요소로 접힘/펼침 토글 가능 (모바일 가독성)
-- 소속 별 30개 초과 시 처음 30개만 표시 (나머지 생략)
+
+**진입/퇴장 효과:**
+- 등장: `slide-up` 애니메이션 (24px 아래 → 0 + opacity 0 → 1, 0.35s ease-out)
+- `prefers-reduced-motion` 시 애니메이션 비활성, 즉시 표시
+- 시각 액센트: 우상단 amber/fuchsia + 좌하단 cyan/indigo 코너 글로우 (정적, blur-3xl)
 
 ### FR-7: 시간 슬라이더 (P4)
 
@@ -502,16 +520,20 @@ y = center_y - r * cos(Az)      # 방위각 → y (SVG y축 반전)
 │ W   ●   E                │  달 🌖 기우는 달 93%      │
 │   S                      ├──────────────────────────┤
 │   (별 점 + 별자리 선/라벨) │ ⭐ 베스트 별자리 Top 3    │
-│                          │  1. 큰곰자리 9.2          │
-│                          │  2. 사자자리 8.7          │
-│                          │  3. 목동자리 8.1          │
-│                          ├──────────────────────────┤
-│                          │ 별자리 상세 (선택 시)      │
-│                          │  큰곰자리 (Ursa Major·UMa)│
-│                          │  평균 62° / 별 7/7        │
-│                          │  신화: 님프 칼리스토가...  │
-│                          │  ▾ 소속 별 (7)            │
-└──────────────────────────┴──────────────────────────┘
+│                          │  🥇 큰곰자리 9.2          │
+│                          │  🥈 사자자리 8.7          │
+│                          │  🥉 목동자리 8.1          │
+├──────────────────────────┴──────────────────────────┤
+│ ╭─ 별자리 상세 (선택 시 풀폭 드로어, slide-up) ────╮ │
+│ │ ┌────────────┐  큰곰자리 (Ursa Major · UMa)    │ │
+│ │ │ Mini Map   │  평균 고도 62.5° · 점수 9.2     │ │
+│ │ │ (확대된    │                                 │ │
+│ │ │ 별자리만)  │  신화: 님프 칼리스토가 변한 곰…   │ │
+│ │ │ 선 + 라벨  │  ▾ 소속 별 (24)                 │ │
+│ │ │ Mizar 등   │   Dubhe 1.79  Merak 2.37 ...    │ │
+│ │ └────────────┘                                 │ │
+│ ╰────────────────────────────────────────────────╯ │
+└─────────────────────────────────────────────────────┘
                             [Toast (에러 시, 5초)]
 ```
 
@@ -579,12 +601,39 @@ null 값(극지)은 "—" 표시.
   - 선택된 별자리는 amber-400 배경 강조
 - 가시 별자리가 0개일 때: "관측 가능한 별자리가 없습니다." 메시지
 
-#### ConstellationDetail (선택 시 우측 하단 또는 모바일 인라인)
-- 헤더: 한국어 이름 + 라틴어 이름 · IAU 약어
-- 헤더 보조: "평균 고도 62.5° · 보이는 별 7/7"
-- 본문: 신화 텍스트 (이전 SPEC § 3 constellations.json `myth` 그대로)
-- `<details>` 펼침: "소속 별 (n)" → mag 오름차순, 2열 grid (최대 30개)
-- X 버튼 (우상단)
+#### ConstellationDetail (선택 시 main 아래 풀폭 드로어)
+
+별자리를 선택하면 메인 영역 아래에 풀폭 드로어로 등장 (overlay 아닌 흐름 배치 — SkyMap을 가리지 않음). 좌측 미니 맵 + 우측 설명의 2-column 구조 (mobile은 세로 stack).
+
+**진입 애니메이션**: `slide-up` (24px 아래 → 0 + opacity 0 → 1, 0.35s ease-out). `prefers-reduced-motion` 시 비활성.
+
+**닫기**: X 버튼 / 같은 별자리 재클릭 toggle / **Escape 키**.
+
+**좌측 — 미니 별자리 맵 (280×280)**
+- 선택된 별자리만 isolated render (다른 별자리/별 없음)
+- 투영: 별자리 중심 기준 tangent-plane (Δaz × cos(centroid_alt), Δalt) + 자동 bounding box + padding 15%
+- azimuth 0°/360° wrap-around 안전 (벡터 centroid + delta_az 정규화)
+- 별 표현:
+  - **가시 별** (mag ≤ 한계): 흰계열, mag별 5/3.5/2.2px, mag ≤ 1은 트윙클 + bloom filter
+  - **mag 한계 초과** 별: 옅은 청색 1.3px (별자리 모양 보존용)
+- 선: aurora gradient (cyan → amber → pink), strokeWidth 1.4, opacity 0.7 + line-glow filter
+- 라벨: 가시 별 중 mag ≤ 3이고 proper name 있는 별만 (예: Mizar, Dubhe), 9px amber
+- 미니 맵 하단: "n개 선 · 보이는 별 X/Y" 메타 정보
+- 가시 별이 2개 미만일 경우: "이 시간에 보이는 별이 부족합니다" placeholder
+
+**우측 — 설명 영역**
+| 영역 | 내용 |
+|---|---|
+| 헤더 | 한국어 이름(2xl, aurora-text) + `라틴어명 · IAU 약어` |
+| 헤더 보조 | 평균 고도 / 추천 점수 (`Top3Panel`과 일관) |
+| 본문 | 신화 텍스트 (`/api/constellations/{code}` 의 `myth`) |
+| 소속 별 목록 | `<details open>` — mag 오름차순, 2~4열 responsive grid (최대 24개), 24개 초과 시 "외 N개" 표시 |
+| 닫기 | 우상단 X 버튼 + Escape 키 지원 |
+
+**시각 액센트**
+- 우상단 amber/fuchsia 코너 글로우 (정적, blur-3xl)
+- 좌하단 cyan/indigo 코너 글로우 (정적, blur-3xl)
+- 컨테이너: `glass-panel-strong` + 상단 보더 + rounded-2xl
 
 #### Toast (에러 시 화면 상단 중앙)
 - 빨간 배경 + 흰 텍스트
