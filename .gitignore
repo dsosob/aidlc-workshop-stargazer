@@ -58,6 +58,7 @@ build/
 !.env.example
 
 # ----- Workshop / chat ephemera -----
+chat-*.json
 chat-prep-*.json
 
 # ----- AI-DLC (자동 생성·진행 상태 — 산출물은 추적 가능, 임시 파일만 무시) -----

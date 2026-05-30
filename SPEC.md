@@ -593,39 +593,164 @@ null 값(극지)은 "—" 표시.
 - 5초 자동 dismiss
 - `role="status"` `aria-live="polite"`
 
-### 8.3 디자인 원칙 / 색상
+### 8.3 디자인 시스템 / 색상 요구사항
 
-- **테마**: 깊은 우주(#050714) → 인디고/바이올렛/시안의 라디얼 그라데이션 + 떠다니는 오로라 블롭 (CSS `aurora-layer`)
-- **별 점**: 흰색 ~ 옅은 청백/연보라색(mag별), `<feGaussianBlur>` glow filter 적용. 가장 밝은 별(mag ≤ 1)은 트윙클(`@keyframes twinkle`, 3s)
-- **별자리 선**: 기본 `rgba(186,230,253,0.28)` + 부드러운 line-glow filter, 강조 시 amber→fuchsia→cyan 오로라 그라데이션(`<linearGradient>`) + 강한 bloom
-- **별자리 라벨**: 12px, 흰계열 + text-shadow 발광. 강조 시 `#fde68a`
-- **패널**: 글래스 모피즘 — `backdrop-filter: blur(12~20px) saturate(140~150%)`, 옅은 슬레이트/인디고 그라데이션 배경, 미세한 흰 보더(`rgba(148,163,184,0.15)`)
-- **포인트 색**:
-  - 강조/관측 시간: amber-300 `#fcd34d` (`drop-shadow` glow 조합)
-  - 그라데이션 텍스트(로고, 패널 제목): cyan `#67e8f9` → violet `#c4b5fd` → pink `#f9a8d4`
-  - 에러 토스트: rose-400 보더 + glass-panel-strong + `box-shadow` rose glow
-- **로고**: `🌟 StarGazer` — 보라/인디고 text-shadow glow
-- **방위 마커**: `rgba(186,230,253,0.65)` + 인디고 외곽 발광
-- **`prefers-reduced-motion`**: 트윙클·breathe·오로라 드리프트 모두 비활성
+본 섹션은 **시각적 요구사항**으로 다루며, 구현 시 색상·크기·효과는 다음 규격을 따라야 한다.
 
-### 8.4 반응형
+#### 8.3.1 배경 (Body / 전역 레이어 — 3중 구조)
+
+| 레이어 | 요소 | 사양 |
+|---|---|---|
+| Base | body 배경색 | `#050714` (deepest space) |
+| Layer 1 | body radial + linear gradient | `radial-gradient(ellipse at top, rgba(99,102,241,0.18) 0%, transparent 55%)` (인디고)<br>+ `radial-gradient(ellipse at bottom right, rgba(168,85,247,0.15) ...)` (바이올렛)<br>+ `radial-gradient(ellipse at bottom left, rgba(6,182,212,0.12) ...)` (시안)<br>+ `linear-gradient(180deg, #0a0e27 0%, #050714 100%)` |
+| Layer 2 | `.starfield` (CSS-only 별 분포) | 8개 미세 radial-gradient 점 (흰계열 + 옅은 청·연보라), opacity 0.6, `pointer-events:none` |
+| Layer 3 | `.aurora-layer` (오로라 블롭 4개) | `indigo` / `violet` / `cyan` / `pink`, 각 `border-radius:50%`, `filter: blur(90px)`, opacity 0.18~0.35, `pointer-events:none` |
+
+#### 8.3.2 패널 (글래스 모피즘)
+
+| 클래스 | 적용 | 사양 |
+|---|---|---|
+| `.glass-panel` | 기본 패널 (InfoPanel, Top3Panel, SkyMap 컨테이너) | `background: linear-gradient(135deg, rgba(15,23,42,0.55), rgba(30,27,75,0.45), rgba(15,23,42,0.55))`<br>+ `backdrop-filter: blur(12px) saturate(140%)`<br>+ 1px solid `rgba(148,163,184,0.15)`<br>+ 그림자 `0 8px 32px rgba(0,0,0,0.4)` + inset highlight |
+| `.glass-panel-strong` | Toast, ConstellationDetail | `blur(20px) saturate(150%)` + 더 진한 배경 + 더 진한 그림자 |
+| Border radius | 모든 패널 | `1rem` (rounded-2xl) — 통일 |
+
+#### 8.3.3 별 / 별자리 / 방위 마커
+
+| 요소 | 사양 |
+|---|---|
+| 별 점 색상 (mag별) | mag ≤ 0.5: `#fff7ed` (warm white) · mag ≤ 2: `#ffffff` · mag ≤ 4: `#e0f2fe` (옅은 청) · 그 외: `#cbd5e1` |
+| 별 점 크기 (mag별) | FR-5와 동일 (mag ≤ 1: 5px / ≤ 3: 3px / ≤ 6.5: 1.5px) |
+| 별 glow filter | `#star-glow` (`feGaussianBlur stdDeviation="1.2"`) — 일반 별 |
+| 별 bloom filter | `#star-bloom` (`stdDeviation="3"`) — 밝은 별(mag ≤ 1) |
+| 별자리 선 (기본) | `rgba(186,230,253,0.28)`, `strokeWidth=0.9`, filter `#line-glow` (stdDeviation 1.5) |
+| 별자리 선 (강조) | `url(#aurora-line)` 그라데이션 (cyan `#67e8f9` → amber `#fbbf24` → pink `#f0abfc`), `strokeWidth=2`, filter `#line-glow-highlight` (stdDeviation 2.5) |
+| 별자리 라벨 | 12px, `rgba(226,232,240,0.78)` + `text-shadow: 0 0 6px rgba(15,23,42,0.9)` |
+| 별자리 라벨 (강조) | `#fde68a` + `text-shadow: 0 0 10px rgba(251,191,36,0.7)` |
+| 방위 마커 (N/E/S/W) | 14px, `rgba(186,230,253,0.65)` + `text-shadow: 0 0 8px rgba(99,102,241,0.4)`. **줌과 무관하게 고정** |
+| 돔 배경 | `<radialGradient id="dome-bg">` — `#1e1b4b` → `#0a0e27` → `#020617` |
+| 돔 외곽 헤일로 | `<radialGradient id="dome-edge-glow">` — 외각 4px ring 인디고/바이올렛 |
+
+#### 8.3.4 강조 색상 / 텍스트
+
+| 용도 | 사양 |
+|---|---|
+| 핵심 강조 (관측 시작/종료 시각, 점수, 한계 등급, 슬라이더 시각) | amber-300 `#fcd34d` |
+| 오로라 그라데이션 텍스트 (`.aurora-text`) | `linear-gradient(135deg, #67e8f9 0%, #c4b5fd 50%, #f9a8d4 100%)` + `background-clip: text` |
+| 본문 텍스트 | slate-100 `#f1f5f9` |
+| 보조/라벨 텍스트 | slate-400 `#94a3b8` |
+| 서브 라벨 (작은 부가 텍스트) | slate-500 `#64748b`, 10~11px |
+| 에러 (Toast) | rose-400 `#fb7185` 보더 + glass-panel-strong + box-shadow rose glow |
+| TimeSlider 트랙 | amber → indigo → 검정 → indigo → pink → amber 그라데이션 |
+| Top 3 카드 (강조) | `linear-gradient(to right, amber/30 → fuchsia/20 → cyan/20)` + amber glow shadow |
+
+#### 8.3.5 로고 / 헤더
+
+| 요소 | 사양 |
+|---|---|
+| 로고 텍스트 | `🌟 StarGazer` (이모지 + aurora-text 그라데이션) |
+| 로고 효과 | `.logo-glow` — `text-shadow: 0 0 20px rgba(168,85,247,0.55), 0 0 36px rgba(99,102,241,0.35)` |
+| 헤더 배경 | `bg-slate-950/40` + `backdrop-blur-md` |
+| 헤더 하단 디바이더 (`.aurora-divider`) | 1px 그라데이션 — transparent → 인디고 `0.5` → 바이올렛 `0.6` → 시안 `0.5` → transparent |
+
+#### 8.3.6 Top 3 카드 / 별자리 상세 카드
+
+| 영역 | 사양 |
+|---|---|
+| Top 3 랭크 글리프 | `🥇` `🥈` `🥉` 이모지 |
+| Top 3 카드 (강조 시) | 오로라 그라데이션 배경 + amber 보더 + `box-shadow: 0 0 24px rgba(251,191,36,0.25)` |
+| 별자리 상세 카드 우상단 | 정적인 옅은 amber/fuchsia 코너 글로우 (40px 반지름, blur-2xl, pointer-events:none) |
+| 달 이모지 | `breathe-amber` (호흡하듯 amber drop-shadow 4px ↔ 10px 펄스) |
+
+---
+
+### 8.4 시각 효과 / 애니메이션 / 모션 요구사항
+
+본 섹션은 모션·발광·필터 요구사항이며, 구현은 **CSS keyframes + SVG `<filter>`** 만 사용 (외부 애니메이션 라이브러리 금지).
+
+#### 8.4.1 CSS 애니메이션 카탈로그
+
+| 이름 | 적용 대상 | 효과 | 사양 |
+|---|---|---|---|
+| `drift-1` ~ `drift-4` | 오로라 블롭 4개 | 천천히 이동 + 미세 scale | 26 ~ 40s, `ease-in-out`, `infinite alternate` |
+| `twinkle` | 가장 밝은 별 (mag ≤ 1) | 깜빡임 | 3s, `ease-in-out`, opacity 1 ↔ 0.55 |
+| `breathe` | InfoPanel의 달 이모지 | 호흡하듯 발광 | 2.4s, `ease-in-out`, drop-shadow 4px ↔ 10px (amber) |
+| `transition-colors` (Tailwind) | hover/focus 상태 전환 | 부드러운 색 변경 | ~150ms |
+
+모든 애니메이션은 `transform` / `opacity` / `filter` 만 사용 — reflow/repaint 없음, GPU 합성.
+
+#### 8.4.2 SVG Filter (글로우 / 블룸 / 그라데이션)
+
+| ID | 종류 | 사양 | 적용 대상 |
+|---|---|---|---|
+| `#star-glow` | `<feGaussianBlur>` + `<feMerge>` | stdDeviation 1.2 | 일반 별 (mag > 1) |
+| `#star-bloom` | 동일 | stdDeviation 3 | 밝은 별 (mag ≤ 1) |
+| `#line-glow` | 동일 | stdDeviation 1.5 | 일반 별자리 선 |
+| `#line-glow-highlight` | 동일 | stdDeviation 2.5 | 선택된 별자리 선 |
+| `#dome-bg` | `<radialGradient>` | `#1e1b4b` → `#0a0e27` → `#020617` | 돔 배경 |
+| `#dome-edge-glow` | `<radialGradient>` | 인디고 → 바이올렛 헤일로 | 돔 외각 ring |
+| `#aurora-line` | `<linearGradient>` | cyan → amber → pink | 강조 별자리 선 stroke |
+| `#sky-clip` | `<clipPath>` | 돔 원형 | 줌/팬 시 외부로 별이 나가지 않도록 |
+
+#### 8.4.3 인터랙션 미세 효과
+
+| 인터랙션 | 효과 |
+|---|---|
+| 줌 버튼 hover | 배경 진해짐 + amber/40 보더 강조 |
+| Top 3 카드 hover | 보더 흰색 강도 증가, 배경 진해짐 |
+| Top 3 카드 강조(선택) | 오로라 그라데이션 배경 + amber glow shadow |
+| 별자리 상세 카드 우상단 | 정적 amber/fuchsia 코너 글로우 |
+| TimeSlider 트랙 | 일몰(amber) → 시민 박명(orange) → 박명(indigo) → 천문 박명 종료 ~ 시작 (검정/indigo) → 일출(pink → amber) 다단계 그라데이션 |
+| 포커스 표시 | `focus-visible:ring-2 ring-amber-300/60` (amber 링) — 모든 인터랙티브 요소 |
+| Toast 등장 | glass-panel-strong + rose-400 보더 + `box-shadow: 0 0 28px rgba(244,63,94,0.3)` |
+
+#### 8.4.4 모션 감소 (`prefers-reduced-motion`)
+
+사용자가 OS/브라우저에서 모션 감소를 선호할 때 다음 애니메이션은 모두 비활성화:
+
+```css
+@media (prefers-reduced-motion: reduce) {
+  .aurora-blob, .star-twinkle, .breathe-amber {
+    animation: none !important;
+  }
+}
+```
+
+대상: `drift-1~4` (오로라 블롭), `twinkle` (별 깜빡임), `breathe` (달 호흡). 정적 그라데이션·글로우·필터는 그대로 유지.
+
+#### 8.4.5 성능 보장 (NFR-1 영향 없음)
+
+| 항목 | 검증값 |
+|---|---|
+| 추가된 CSS 크기 | 약 +2 KB gzipped (총 ~5 KB) |
+| 추가된 JS 크기 | 0 (모두 CSS/SVG로 구현, 외부 라이브러리 없음) |
+| `backdrop-filter` GPU 비용 | 패널 5개 (Header, Controls, TimeSlider, glass-panel x N) — Chrome/Safari/Firefox 모두 GPU 합성 |
+| 애니메이션 reflow | 0건 (transform/opacity/filter만) |
+| 맵 갱신 시간 | 영향 없음 (NFR-1 ≤ 1초 충족) |
+| 첫 렌더 시간 | 영향 없음 (NFR-1 초기 로딩 ≤ 3초 충족) |
+
+---
+
+### 8.5 반응형
 
 | 영역 | 정책 |
 |---|---|
 | 모바일 | < 768px — 1열 세로 배치 (SkyMap 위, 패널 아래) |
 | 태블릿/데스크탑 | ≥ 768px — 좌측 SkyMap, 우측 320px 패널 영역 |
 | 최소 가로 | 375px |
+| 터치 타겟 | ≥ 44 × 44px (줌 버튼, 토스트 X 버튼, 슬라이더 thumb 등) |
 
-### 8.5 접근성
+### 8.6 접근성 (WCAG 2.1 AA)
 
-- WCAG 2.1 AA: 다크 배경 위 흰 텍스트 16.7:1 (AAA 수준)
-- 모든 인터랙티브 요소 키보드 지원 (Tab, Enter/Space)
-- SVG `<title>` + `<desc>`로 스크린 리더 지원
-- 별자리 라벨/X 버튼/줌 버튼 모두 `aria-label`
-- `focus-visible:ring-2 ring-amber-400`로 포커스 명시
-- `<html lang="ko">`
+- **대비비**: 다크 배경(#050714 ~ #1e1b4b) 위 흰 텍스트 16.7:1 (AAA 수준), amber-300 텍스트도 4.5:1 이상
+- **키보드**: 모든 인터랙티브 요소가 native HTML 또는 `tabIndex={0}` + `onKeyDown(Enter/Space)`
+- **스크린 리더**: SVG에 `<title>` + `<desc>`, 별자리 라벨 hover/focus 시 `<title>` (proper)
+- **포커스 표시**: 기본 outline 유지 + `focus-visible:ring-2 ring-amber-300/60`
+- **언어**: `<html lang="ko">`
+- **대체 텍스트**: 이모지 옆 한국어 텍스트 동반 (예: `🌖 기우는 달`)
+- **모션**: `prefers-reduced-motion` 존중 (§ 8.4.4)
+- **ARIA**: `aria-label` (줌 버튼·X 버튼·라벨 클릭 가능 요소), `role="status"` + `aria-live="polite"` (Toast)
 
-### 8.6 자동화 친화 (data-testid)
+### 8.7 자동화 친화 (data-testid)
 
 | 컴포넌트 | testid |
 |---|---|
@@ -650,6 +775,9 @@ null 값(극지)은 "—" 표시.
 | 초기 로딩 | ≤ 3초 |
 | 모바일 대응 | 375px 이상 |
 | 접근성 | WCAG 2.1 AA (다크 배경 대비) |
+| 모션 | `prefers-reduced-motion` 존중 (§ 8.4.4) |
+| UI 라이브러리 의존 | 0 (애니메이션·차트 외부 패키지 금지). `zustand`만 추가 허용 |
+| 번들 크기 (gzipped) | JS ≤ 80 KB · CSS ≤ 10 KB
 
 ---
 
