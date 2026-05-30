@@ -385,7 +385,7 @@ y = center_y - r * cos(Az)      # 방위각 → y (SVG y축 반전)
 | 헤더 | 한국어 이름(2xl, aurora-text) + `라틴어명 · IAU 약어` | `/api/constellations/{code}` |
 | 헤더 보조 | 평균 고도 (`avg_altitude`, 소수점 1자리, °) + 추천 점수 (소수점 1자리) | `/api/observe` 응답 |
 | 본문 | 신화 텍스트 (`myth`) | `/api/constellations/{code}` |
-| 소속 별 목록 | mag 오름차순, 2~4열 responsive grid (최대 24개), 24개 초과 시 "외 N개"로 생략 표시 | `/api/constellations/{code}` `stars[]` |
+| 소속 별 목록 | mag 오름차순, 2~4열 responsive grid. 24개 초과 시 24개만 노출 + **"… 외 N개 더 보기"** 토글 → 전체 표시(max-h-72 스크롤 영역, 다크 스크롤바). 다시 클릭 시 "접기"로 복귀 | `/api/constellations/{code}` `stars[]` |
 | 닫기 | X 버튼 (`aria-label="별자리 상세 닫기"`) | — |
 
 **상호작용 정책:**
@@ -627,7 +627,7 @@ null 값(극지)은 "—" 표시.
 | 헤더 | 한국어 이름(2xl, aurora-text) + `라틴어명 · IAU 약어` |
 | 헤더 보조 | 평균 고도 / 추천 점수 (`Top3Panel`과 일관) |
 | 본문 | 신화 텍스트 (`/api/constellations/{code}` 의 `myth`) |
-| 소속 별 목록 | `<details open>` — mag 오름차순, 2~4열 responsive grid (최대 24개), 24개 초과 시 "외 N개" 표시 |
+| 소속 별 목록 | `<details open>` — mag 오름차순, 2~4열 responsive grid. 24개 초과 시 24개만 표시 + **"… 외 N개 더 보기"** 토글 → 전체 표시 (스크롤 영역, max-h-72) + "접기" 토글로 복귀 |
 | 닫기 | 우상단 X 버튼 + Escape 키 지원 |
 
 **시각 액센트**

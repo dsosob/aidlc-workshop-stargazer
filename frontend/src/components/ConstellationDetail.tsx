@@ -237,6 +237,7 @@ export function ConstellationDetail(): JSX.Element | null {
 
   const [detail, setDetail] = useState<ConstellationDetailType | null>(null);
   const [loadingDetail, setLoadingDetail] = useState(false);
+  const [showAllStars, setShowAllStars] = useState(false);
 
   useEffect(() => {
     if (selectedCode === null) {
@@ -245,6 +246,7 @@ export function ConstellationDetail(): JSX.Element | null {
     }
     let cancelled = false;
     setLoadingDetail(true);
+    setShowAllStars(false); // reset expansion when constellation changes
     apiClient
       .getConstellation(selectedCode)
       .then((d) => {
@@ -379,27 +381,49 @@ export function ConstellationDetail(): JSX.Element | null {
             <>
               <p className="text-sm text-slate-300 my-3 leading-relaxed">{detail.myth}</p>
 
-              <details className="text-sm group mt-1" open>
-                <summary className="cursor-pointer text-slate-400 hover:text-amber-300 select-none flex items-center gap-1 transition-colors w-fit">
-                  <span className="transition-transform group-open:rotate-90">▸</span>
-                  <span>소속 별 ({detail.stars.length})</span>
-                </summary>
-                <ul className="mt-2 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-1 text-slate-300 text-sm">
-                  {detail.stars.slice(0, 24).map((s) => (
-                    <li key={s.hip} className="flex justify-between gap-2">
-                      <span className="truncate">{s.proper ?? s.bayer ?? `HIP ${s.hip}`}</span>
-                      <span className="text-slate-500 font-mono shrink-0">
-                        {s.mag.toFixed(2)}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-                {detail.stars.length > 24 && (
-                  <p className="text-[11px] text-slate-500 mt-2">
-                    ... 외 {detail.stars.length - 24}개 별
-                  </p>
-                )}
-              </details>
+              {(() => {
+                const COLLAPSED_LIMIT = 24;
+                const totalStars = detail.stars.length;
+                const visibleStars = showAllStars
+                  ? detail.stars
+                  : detail.stars.slice(0, COLLAPSED_LIMIT);
+                const hasMore = totalStars > COLLAPSED_LIMIT;
+                return (
+                  <details className="text-sm group mt-1" open>
+                    <summary className="cursor-pointer text-slate-400 hover:text-amber-300 select-none flex items-center gap-1 transition-colors w-fit">
+                      <span className="transition-transform group-open:rotate-90">▸</span>
+                      <span>소속 별 ({totalStars})</span>
+                    </summary>
+                    <ul
+                      className={`mt-2 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-1 text-slate-300 text-sm ${
+                        showAllStars ? 'max-h-72 overflow-y-auto pr-2 custom-scrollbar' : ''
+                      }`}
+                    >
+                      {visibleStars.map((s) => (
+                        <li key={s.hip} className="flex justify-between gap-2">
+                          <span className="truncate">
+                            {s.proper ?? s.bayer ?? `HIP ${s.hip}`}
+                          </span>
+                          <span className="text-slate-500 font-mono shrink-0">
+                            {s.mag.toFixed(2)}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                    {hasMore && (
+                      <button
+                        type="button"
+                        onClick={() => setShowAllStars(!showAllStars)}
+                        className="mt-2 text-xs text-amber-300 hover:text-amber-200 underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-amber-300/60 rounded px-1 py-0.5 transition-colors"
+                      >
+                        {showAllStars
+                          ? '접기'
+                          : `… 외 ${totalStars - COLLAPSED_LIMIT}개 더 보기`}
+                      </button>
+                    )}
+                  </details>
+                );
+              })()}
             </>
           )}
         </div>
